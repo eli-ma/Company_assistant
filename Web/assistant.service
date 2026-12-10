@@ -1,0 +1,15 @@
+[Unit]
+Description=Помощник, веб-страница
+After=network-online.target autosendchannel.service
+Wants=autosendchannel.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/assistant
+EnvironmentFile=-/opt/assistant/.env
+ExecStart=/usr/bin/python3 /opt/assistant/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

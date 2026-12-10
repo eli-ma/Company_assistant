@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Помощник Wolly</title>
+  <title>Помощник</title>
   <style>
     @font-face {
       font-family: "LT Wave";
@@ -205,7 +205,7 @@
     Старый вход по логину/паролю — временно отключён, оставлен на будущее.
     <section id="setup">
       <h1>Вход</h1>
-      <p class="hint">Логин и пароль для помощника Wolly. Адрес сервера уже этот сайт.</p>
+      <p class="hint">Логин и пароль для помощника. Адрес сервера уже этот сайт.</p>
       <label><div class="caption">Логин</div><input id="login" type="text" autocomplete="username"></label>
       <label><div class="caption">Пароль</div><input id="password" type="password" autocomplete="current-password"></label>
       <div class="actions">
@@ -232,8 +232,8 @@
     </section>
     <section id="home" class="hidden">
       <div class="home-hero">
-        <img src="/wolly.png" alt="">
-        <div class="bubble">Привет! Я твой помощник Wolly и вот что я умею!</div>
+        <img src="/assistant.png" alt="">
+        <div class="bubble">Привет! Я твой помощник и вот что я умею!</div>
       </div>
       <div class="home-services">
         <!-- data-role: позже скрываем панели по роли после авторизации -->
@@ -255,7 +255,7 @@
     </section>
     <section id="composer" class="hidden">
       <button type="button" class="linkish" id="back">На главную</button>
-      <h1>Помощник Wolly</h1>
+      <h1>Помощник</h1>
       <p class="hint">Вебхук (это ключ, с помощью которого я смогу отправить сообщение от твоего имени)<a class="link hidden" id="webhook-help" href="#" target="_blank" rel="noopener"> инструкция</a></p>
       <div class="row">
         <input id="webhook" type="text" autocomplete="off">
@@ -307,8 +307,8 @@
       document.querySelector("#notice").showModal();
     }
 
-    function session() { return localStorage.getItem("wolly_session") || ""; }
-    function currentRole() { return localStorage.getItem("wolly_role") || ""; }
+    function session() { return localStorage.getItem("assistant_session") || ""; }
+    function currentRole() { return localStorage.getItem("assistant_role") || ""; }
 
     async function api(path, options = {}) {
       const headers = { "Accept": "application/json", ...(options.headers || {}) };
@@ -317,8 +317,8 @@
       const response = await fetch(path, { ...options, headers });
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
-        localStorage.removeItem("wolly_session");
-        localStorage.removeItem("wolly_role");
+        localStorage.removeItem("assistant_session");
+        localStorage.removeItem("assistant_role");
       }
       if (!response.ok) throw new Error(data.error || "Сервер не ответил");
       return data;
@@ -331,8 +331,8 @@
     }
 
     function clearSession() {
-      localStorage.removeItem("wolly_session");
-      localStorage.removeItem("wolly_role");
+      localStorage.removeItem("assistant_session");
+      localStorage.removeItem("assistant_role");
     }
 
     async function refreshStatus() {
@@ -345,7 +345,7 @@
       try {
         await fetch("/v1/health");
         const me = await api("/v1/me");
-        localStorage.setItem("wolly_role", me.role || currentRole());
+        localStorage.setItem("assistant_role", me.role || currentRole());
         await api("/v1/tasks?owner_id=0");
         box.innerHTML = '<span class="ok">✓</span> Подключение к серверу установлено'
           + ' · <button type="button" class="linkish" id="change-role">сменить роль</button>';
@@ -413,7 +413,7 @@
 
     async function loadChannels() {
       const webhook = webhookInput.value.trim();
-      localStorage.setItem("wolly_webhook", webhook);
+      localStorage.setItem("assistant_webhook", webhook);
       const data = await api("/v1/channels", { method: "POST", body: JSON.stringify({ webhook_url: webhook }) });
       const previous = channelSelect.value;
       channelSelect.replaceChildren();
@@ -471,9 +471,9 @@
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "Неверный логин или пароль.");
-        localStorage.setItem("wolly_session", data.session || "");
-        localStorage.setItem("wolly_login", login);
-        localStorage.removeItem("wolly_token");
+        localStorage.setItem("assistant_session", data.session || "");
+        localStorage.setItem("assistant_login", login);
+        localStorage.removeItem("assistant_token");
         passwordInput.value = "";
         if (await refreshStatus()) show("home");
       } catch (error) {
@@ -539,9 +539,9 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Не удалось войти.");
-      localStorage.setItem("wolly_session", data.session || "");
-      localStorage.setItem("wolly_role", data.role || role);
-      localStorage.removeItem("wolly_token");
+      localStorage.setItem("assistant_session", data.session || "");
+      localStorage.setItem("assistant_role", data.role || role);
+      localStorage.removeItem("assistant_token");
       await loadUiSettings();
       if (await refreshStatus()) show("home");
     }
@@ -574,7 +574,7 @@
     });
 
     document.querySelector("#open-composer").onclick = async () => {
-      webhookInput.value = localStorage.getItem("wolly_webhook") || "";
+      webhookInput.value = localStorage.getItem("assistant_webhook") || "";
       fillNow();
       show("composer");
       try { if (webhookInput.value) await loadQueue(); } catch (error) { showNotice(error.message); }
@@ -582,7 +582,7 @@
     document.querySelector("#back").onclick = () => show("home");
     document.querySelector("#check-webhook").onclick = async () => {
       try {
-        localStorage.setItem("wolly_webhook", webhookInput.value.trim());
+        localStorage.setItem("assistant_webhook", webhookInput.value.trim());
         const profile = await api("/v1/profile", { method: "POST", body: JSON.stringify({ webhook_url: webhookInput.value.trim() }) });
         document.querySelector("#who").textContent = "Приятно познакомиться, " + profile.name + "! Твой id в битриксе: " + profile.id;
       } catch (error) { showNotice(error.message); }
@@ -612,8 +612,8 @@
       } catch (error) { showNotice(error.message); }
     };
 
-    localStorage.removeItem("wolly_token");
-    // loginInput.value = localStorage.getItem("wolly_login") || "";
+    localStorage.removeItem("assistant_token");
+    // loginInput.value = localStorage.getItem("assistant_login") || "";
     loadUiSettings().then(() => refreshStatus().then((ok) => {
       if (ok) show("home");
       else show("role-pick");

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Веб-помощник Wolly.
+"""Веб-помощник.
 
 Отдельный сайт. Очередь по-прежнему хранит AutoSendChannel:
 этот процесс только показывает страницу, проверяет вебхук
@@ -203,7 +203,7 @@ def autosend(method: str, path: str, payload: dict | None = None) -> tuple[int, 
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "WollyWeb/1.0"
+    server_version = "Web/1.0"
 
     def log_message(self, fmt: str, *args) -> None:
         print(f"{self.address_string()} {fmt % args}", flush=True)
@@ -254,8 +254,8 @@ class Handler(BaseHTTPRequestHandler):
         if route in {"/", "/index.html"}:
             self._send_file(WEB_ROOT / "index.html", "text/html; charset=utf-8")
             return
-        if route == "/wolly.png":
-            self._send_file(WEB_ROOT / "wolly.png", "image/png")
+        if route == "/assistant.png":
+            self._send_file(WEB_ROOT / "assistant.png", "image/png")
             return
         if route.startswith("/fonts/"):
             rel = route.removeprefix("/fonts/").lstrip("/")
@@ -402,7 +402,7 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    print(f"Помощник Wolly слушает http://{host}:{port}", flush=True)
+    print(f"Помощник слушает http://{host}:{port}", flush=True)
     if plan_url:
         print(f"SALES_PLAN_URL={plan_url}", flush=True)
     else:

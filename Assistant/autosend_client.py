@@ -1,4 +1,4 @@
-"""Клиент Помощника Wolly к сервису AutoSendChannel."""
+"""Клиент Помощника к сервису AutoSendChannel."""
 
 from __future__ import annotations
 

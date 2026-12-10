@@ -1,4 +1,4 @@
-"""Пиксельный знак Помощника Wolly."""
+"""Пиксельный знак Помощника."""
 
 from pathlib import Path
 
@@ -85,8 +85,8 @@ def build() -> Image.Image:
 
 def main() -> None:
     sprite = build()
-    png_path = ROOT / "wolly.png"
-    ico_path = ROOT / "wolly.ico"
+    png_path = ROOT / "assistant.png"
+    ico_path = ROOT / "assistant.ico"
     sizes = (16, 24, 32, 48, 64, 128, 256)
     frames = [sprite.resize((size, size), Image.Resampling.NEAREST) for size in sizes]
     frames[-1].save(png_path)

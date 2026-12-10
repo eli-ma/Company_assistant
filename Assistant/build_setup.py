@@ -1,4 +1,4 @@
-"""Собирает папку установщика Помощника Wolly без личного вебхука."""
+"""Собирает папку установщика Помощника без личного вебхука."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DESKTOP = Path.home() / "Desktop"
-SETUP = DESKTOP / "Установщик Wolly"
+SETUP = DESKTOP / "Установщик"
 APP = SETUP / "app"
-FONTS = ROOT.parent / "WollyWeb" / "web" / "fonts"
+FONTS = ROOT.parent / "Web" / "web" / "fonts"
 FONT_FILES = (
     FONTS / "LT_wave" / "LTWave-Regular.otf",
     FONTS / "Montserrat" / "Montserrat-Regular.ttf",
@@ -21,7 +21,7 @@ def main() -> None:
     if SETUP.exists():
         shutil.rmtree(SETUP)
     APP.mkdir(parents=True)
-    for name in ("app.py", "autosend_client.py", "bitrix_api.py", "wolly.ico", "wolly.png"):
+    for name in ("app.py", "autosend_client.py", "bitrix_api.py", "assistant.ico", "assistant.png"):
         shutil.copy2(ROOT / name, APP / name)
     for source in FONT_FILES:
         target = APP / "fonts" / source.parent.name / source.name
@@ -40,7 +40,7 @@ def main() -> None:
                 "  echo Установка не завершилась.",
                 ") else (",
                 "  echo.",
-                "  echo Установка завершена. Ярлык «Помощник Wolly» на рабочем столе.",
+                "  echo Установка завершена. Ярлык «Помощник» на рабочем столе.",
                 ")",
                 "pause",
                 "",
@@ -55,7 +55,7 @@ def main() -> None:
 INSTALL_PS1 = r"""$ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Source = Join-Path $Here "app"
-$Dest = Join-Path $env:LOCALAPPDATA "WollyAssistant"
+$Dest = Join-Path $env:LOCALAPPDATA "Assistant"
 
 function Find-Python {
     $candidates = @()
@@ -98,7 +98,7 @@ if (-not $python) {
 Write-Host "Устанавливаю библиотеки..."
 & $python -m pip install --user pillow tzdata
 
-Write-Host "Копирую Помощник Wolly..."
+Write-Host "Копирую Помощник..."
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 Copy-Item -Path (Join-Path $Source "*") -Destination $Dest -Recurse -Force
 Copy-Item -Path (Join-Path $Source "config.json") -Destination (Join-Path $Dest "config.json") -Force
@@ -111,14 +111,14 @@ $pythonw = Join-Path (Split-Path $pythonExe) "pythonw.exe"
 if (-not (Test-Path $pythonw)) { $pythonw = $pythonExe }
 
 $desktop = [Environment]::GetFolderPath("Desktop")
-$shortcutPath = Join-Path $desktop "Помощник Wolly.lnk"
+$shortcutPath = Join-Path $desktop "Помощник.lnk"
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $pythonw
 $shortcut.Arguments = "`"$Dest\app.py`""
 $shortcut.WorkingDirectory = $Dest
-$shortcut.IconLocation = "$Dest\wolly.ico,0"
-$shortcut.Description = "Помощник Wolly"
+$shortcut.IconLocation = "$Dest\assistant.ico,0"
+$shortcut.Description = "Помощник"
 $shortcut.Save()
 
 Write-Host "Готово. Ярлык на рабочем столе: $shortcutPath"

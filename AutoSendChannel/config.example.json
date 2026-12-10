@@ -1,5 +1,5 @@
 {
-  "token": "общий ключ с Помощником Wolly",
+  "token": "общий ключ с Помощником",
   "host": "0.0.0.0",
   "port": 18787,
   "timezone": "Europe/Moscow"

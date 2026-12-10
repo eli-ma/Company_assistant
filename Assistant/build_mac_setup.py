@@ -1,4 +1,4 @@
-"""Собирает установщик Помощника Wolly для macOS."""
+"""Собирает установщик Помощника для macOS."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DESKTOP = Path.home() / "Desktop"
-SETUP = DESKTOP / "Установщик Wolly Mac"
+SETUP = DESKTOP / "Установщик Mac"
 APP = SETUP / "app"
-FONTS = ROOT.parent / "WollyWeb" / "web" / "fonts"
+FONTS = ROOT.parent / "Web" / "web" / "fonts"
 FONT_FILES = (
     FONTS / "LT_wave" / "LTWave-Regular.otf",
     FONTS / "Montserrat" / "Montserrat-Regular.ttf",
@@ -21,7 +21,7 @@ INSTALL_COMMAND = r"""#!/bin/bash
 set -e
 cd "$(dirname "$0")"
 HERE="$(pwd)"
-DEST="$HOME/Library/Application Support/WollyAssistant"
+DEST="$HOME/Library/Application Support/Assistant"
 
 echo "Ищу Python с поддержкой окон..."
 PY=""
@@ -49,7 +49,7 @@ if [ -z "$PY" ]; then
 fi
 echo "Python: $("$PY" -c 'import sys; print(sys.version.split()[0])')"
 
-echo "Копирую Помощник Wolly..."
+echo "Копирую Помощник..."
 mkdir -p "$DEST"
 cp -R "$HERE/app/." "$DEST/"
 printf '%s\n' '{}' > "$DEST/config.json"
@@ -59,7 +59,7 @@ echo "Устанавливаю библиотеки..."
 "$DEST/venv/bin/pip" install pillow tzdata
 
 echo "Создаю приложение..."
-BUNDLE="$HOME/Desktop/Помощник Wolly.app"
+BUNDLE="$HOME/Desktop/Помощник.app"
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS"
 cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
@@ -68,15 +68,15 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>Помощник Wolly</string>
+  <string>Помощник</string>
   <key>CFBundleDisplayName</key>
-  <string>Помощник Wolly</string>
+  <string>Помощник</string>
   <key>CFBundleIdentifier</key>
-  <string>ru.wolly.assistant</string>
+  <string>ru.assistant</string>
   <key>CFBundleExecutable</key>
-  <string>wolly</string>
+  <string>assistant</string>
   <key>CFBundleIconFile</key>
-  <string>wolly</string>
+  <string>assistant</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>LSMinimumSystemVersion</key>
@@ -86,25 +86,25 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
-ICONSET="$(mktemp -d)/wolly.iconset"
+ICONSET="$(mktemp -d)/assistant.iconset"
 mkdir -p "$ICONSET" "$BUNDLE/Contents/Resources"
-sips -z 16 16 "$DEST/wolly.png" --out "$ICONSET/icon_16x16.png" >/dev/null
-sips -z 32 32 "$DEST/wolly.png" --out "$ICONSET/icon_16x16@2x.png" >/dev/null
-sips -z 32 32 "$DEST/wolly.png" --out "$ICONSET/icon_32x32.png" >/dev/null
-sips -z 64 64 "$DEST/wolly.png" --out "$ICONSET/icon_32x32@2x.png" >/dev/null
-sips -z 128 128 "$DEST/wolly.png" --out "$ICONSET/icon_128x128.png" >/dev/null
-sips -z 256 256 "$DEST/wolly.png" --out "$ICONSET/icon_128x128@2x.png" >/dev/null
-sips -z 256 256 "$DEST/wolly.png" --out "$ICONSET/icon_256x256.png" >/dev/null
-sips -z 512 512 "$DEST/wolly.png" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
-iconutil -c icns "$ICONSET" -o "$BUNDLE/Contents/Resources/wolly.icns"
+sips -z 16 16 "$DEST/assistant.png" --out "$ICONSET/icon_16x16.png" >/dev/null
+sips -z 32 32 "$DEST/assistant.png" --out "$ICONSET/icon_16x16@2x.png" >/dev/null
+sips -z 32 32 "$DEST/assistant.png" --out "$ICONSET/icon_32x32.png" >/dev/null
+sips -z 64 64 "$DEST/assistant.png" --out "$ICONSET/icon_32x32@2x.png" >/dev/null
+sips -z 128 128 "$DEST/assistant.png" --out "$ICONSET/icon_128x128.png" >/dev/null
+sips -z 256 256 "$DEST/assistant.png" --out "$ICONSET/icon_128x128@2x.png" >/dev/null
+sips -z 256 256 "$DEST/assistant.png" --out "$ICONSET/icon_256x256.png" >/dev/null
+sips -z 512 512 "$DEST/assistant.png" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
+iconutil -c icns "$ICONSET" -o "$BUNDLE/Contents/Resources/assistant.icns"
 rm -rf "$(dirname "$ICONSET")"
-printf '%s\n' '#!/bin/bash' "cd $(printf '%q' "$DEST") || exit 1" "exec $(printf '%q' "$DEST/venv/bin/python") $(printf '%q' "$DEST/app.py")" > "$BUNDLE/Contents/MacOS/wolly"
-chmod +x "$BUNDLE/Contents/MacOS/wolly"
+printf '%s\n' '#!/bin/bash' "cd $(printf '%q' "$DEST") || exit 1" "exec $(printf '%q' "$DEST/venv/bin/python") $(printf '%q' "$DEST/app.py")" > "$BUNDLE/Contents/MacOS/assistant"
+chmod +x "$BUNDLE/Contents/MacOS/assistant"
 mkdir -p "$HOME/Applications"
-rm -rf "$HOME/Applications/Помощник Wolly.app"
-cp -R "$BUNDLE" "$HOME/Applications/Помощник Wolly.app"
+rm -rf "$HOME/Applications/Помощник.app"
+cp -R "$BUNDLE" "$HOME/Applications/Помощник.app"
 
-echo "Готово. На рабочем столе появилось приложение «Помощник Wolly»."
+echo "Готово. На рабочем столе появилось приложение «Помощник»."
 open "$BUNDLE"
 """
 
@@ -120,7 +120,7 @@ def main() -> None:
     if SETUP.exists():
         shutil.rmtree(SETUP)
     APP.mkdir(parents=True)
-    for name in ("app.py", "autosend_client.py", "bitrix_api.py", "wolly.ico", "wolly.png"):
+    for name in ("app.py", "autosend_client.py", "bitrix_api.py", "assistant.ico", "assistant.png"):
         shutil.copy2(ROOT / name, APP / name)
     for source in FONT_FILES:
         target = APP / "fonts" / source.parent.name / source.name
@@ -128,7 +128,7 @@ def main() -> None:
         shutil.copy2(source, target)
     (APP / "config.json").write_bytes(b"{}\n")
     write_unix(SETUP / "Установить.command", INSTALL_COMMAND, executable=True)
-    zip_path = DESKTOP / "Установщик Wolly Mac.zip"
+    zip_path = DESKTOP / "Установщик Mac.zip"
     if zip_path.exists():
         zip_path.unlink()
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:

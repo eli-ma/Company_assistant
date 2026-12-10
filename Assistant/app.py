@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Помощник Wolly: окно с переходами к сервисам.
+"""Помощник: окно с переходами к сервисам.
 
 Сейчас подключён сервис отложенной отправки в канал. Он живёт отдельно,
 в AutoSendChannel: помощник только ставит задачу и показывает статус.
@@ -34,7 +34,7 @@ IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 def _font_dir() -> Path:
     bundled = ROOT / "fonts"
-    shared = ROOT.parent / "WollyWeb" / "web" / "fonts"
+    shared = ROOT.parent / "Web" / "web" / "fonts"
     for candidate in (bundled, shared):
         if (candidate / "Montserrat" / "Montserrat-Regular.ttf").is_file():
             return candidate
@@ -199,8 +199,8 @@ class App(tk.Tk):
         if sys.platform == "win32":
             self.tk.call("tk", "scaling", self._dpi / 72)
         self.withdraw()
-        self.title("Помощник Wolly")
-        icon_path = ROOT / "wolly.png"
+        self.title("Помощник")
+        icon_path = ROOT / "assistant.png"
         if icon_path.exists():
             self._icon = tk.PhotoImage(file=str(icon_path))
             self.iconphoto(True, self._icon)
@@ -275,7 +275,7 @@ class App(tk.Tk):
         )
         back.pack(anchor="w")
         back.bind("<Button-1>", lambda _event: self.show_home())
-        ttk.Label(root, text="Помощник Wolly", style="Title.TLabel").pack(anchor="w", pady=(8, 0))
+        ttk.Label(root, text="Помощник", style="Title.TLabel").pack(anchor="w", pady=(8, 0))
 
         def caption(parent: ttk.Frame, text: str) -> None:
             ttk.Label(parent, text=text, style="Caption.TLabel").pack(anchor="w", pady=(16, 6))
@@ -671,7 +671,7 @@ class App(tk.Tk):
         popup.bind("<Destroy>", lambda _event: self.unbind_all("<Button-1>", binding), add="+")
 
     def _speech_bubble(self, parent: tk.Misc) -> tk.Canvas:
-        text = "Привет! Я твой помощник Wolly и вот что я умею!"
+        text = "Привет! Я твой помощник и вот что я умею!"
         measure = tkfont.Font(family=FONT_UI, size=12)
         width = 250
         line_height = measure.metrics("linespace")
@@ -807,7 +807,7 @@ class App(tk.Tk):
         tk.Label(body, text="Подключение к серверу", bg="#ffffff", fg=self._ink, font=(FONT_TITLE, 18)).pack(anchor="w")
         tk.Label(
             body,
-            text="Адрес сервера, на котором работают службы Wolly",
+            text="Адрес сервера, на котором работают службы",
             bg="#ffffff",
             fg=self._muted,
             font=(FONT_UI, 9),
