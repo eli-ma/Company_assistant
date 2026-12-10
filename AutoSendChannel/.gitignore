@@ -1,0 +1,9 @@
+config.json
+tasks.json
+sent.json
+attachments/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

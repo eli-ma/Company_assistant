@@ -1,0 +1,8 @@
+{
+  "host": "0.0.0.0",
+  "port": 18788,
+  "token": "общий ключ AutoSendChannel",
+  "login": "логин для сайта",
+  "password": "пароль для сайта",
+  "autosend_url": "http://127.0.0.1:18787"
+}

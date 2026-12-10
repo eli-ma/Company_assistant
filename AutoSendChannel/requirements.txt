@@ -1,0 +1,3 @@
+# Debian и Ubuntu: apt install python3 tzdata
+# Windows: py -3 -m pip install tzdata
+# На Debian pip install в системный Python не нужен.

@@ -1,0 +1,10 @@
+{
+  "webhook_url": "https://ВАШ-ПОРТАЛ.bitrix24.ru/rest/ID_ПОЛЬЗОВАТЕЛЯ/КОД_ВЕБХУКА/",
+  "timezone": "Europe/Moscow",
+  "services": {
+    "autosend": {
+      "url": "http://127.0.0.1:18787",
+      "token": "общий ключ с AutoSendChannel"
+    }
+  }
+}

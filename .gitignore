@@ -1,0 +1,20 @@
+# Секреты и локальные настройки. В репозиторий не попадают.
+config.json
+.env
+.env.*
+!.env.example
+.gitlab-token
+
+# Очередь и вложения автоотправки
+tasks.json
+sent.json
+attachments/
+
+# Сборка и служебное
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+*.lnk
+_python_path.txt

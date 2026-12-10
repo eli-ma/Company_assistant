@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Помощник Wolly</title>
+  <style>
+    @font-face {
+      font-family: "LT Wave";
+      src: url("/fonts/LT_wave/LTWave-Regular.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("/fonts/Montserrat/Montserrat-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Noto Serif";
+      src: url("/fonts/Noto_Serif/NotoSerif-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --ink: #020b12;
+      --muted: #8a9099;
+      --line: #e6e8ee;
+      --yellow: #FED141;
+      --ok: #1b8a3e;
+      --bad: #d1242f;
+      --font-title: "LT Wave", "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-ui: "Montserrat", "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-text: "Noto Serif", Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--ink);
+      font: 15px/1.45 var(--font-ui);
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 28px 22px 48px; }
+    h1 {
+      margin: 8px 0 0;
+      font-family: var(--font-title);
+      font-size: 22px;
+      font-weight: 400;
+    }
+    .caption { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+    .hint { color: var(--muted); font-size: 13px; margin: 8px 0 16px; }
+    a.link { color: var(--yellow); }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 18px; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    label { display: block; margin-top: 14px; }
+    .field, textarea, select, input[type="text"], input[type="password"], input[type="date"], input[type="time"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      padding: 8px 10px;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-family: var(--font-text);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .row .narrow { flex: 0 0 140px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    button.accent { background: var(--yellow); border-color: var(--yellow); }
+    button.linkish,
+    a.linkish {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0;
+      font: 16px/1.45 var(--font-ui);
+      cursor: pointer;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 6px; }
+    td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+    .images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { font-size: 13px; color: var(--muted); }
+    .chip button { border: 0; color: var(--muted); padding: 0 4px; }
+    dialog { border: 1px solid var(--line); padding: 18px 16px 14px; max-width: 360px; }
+    dialog p { margin: 8px 0 14px; }
+    .hidden { display: none; }
+    .home-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 72px;
+    }
+    .home-hero img { width: 72px; height: 72px; }
+    .bubble {
+      position: relative;
+      max-width: 280px;
+      margin-left: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      font-family: var(--font-text);
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .bubble::before,
+    .bubble::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 100%;
+      border: solid transparent;
+    }
+    .bubble::before {
+      margin-top: -8px;
+      border-width: 8px 12px 8px 0;
+      border-right-color: var(--line);
+    }
+    .bubble::after {
+      margin-top: -7px;
+      margin-right: -1px;
+      border-width: 7px 11px 7px 0;
+      border-right-color: #fff;
+    }
+    .home-services {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      margin-top: 28px;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .home-panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      text-align: center;
+    }
+    .home-panel-title {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+    .home-panel-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .home-services .service {
+      display: inline-block;
+      color: var(--ink);
+      font: 16px/1.45 var(--font-ui);
+      text-decoration: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .role-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 320px;
+      margin-top: 18px;
+    }
+    .role-actions button {
+      width: 100%;
+      font-family: var(--font-ui);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="status" class="status"></div>
+    <!--
+    Старый вход по логину/паролю — временно отключён, оставлен на будущее.
+    <section id="setup">
+      <h1>Вход</h1>
+      <p class="hint">Логин и пароль для помощника Wolly. Адрес сервера уже этот сайт.</p>
+      <label><div class="caption">Логин</div><input id="login" type="text" autocomplete="username"></label>
+      <label><div class="caption">Пароль</div><input id="password" type="password" autocomplete="current-password"></label>
+      <div class="actions">
+        <button type="button" class="accent" id="sign-in">Войти</button>
+      </div>
+    </section>
+    -->
+    <section id="role-pick">
+      <h1>Кто вы?</h1>
+      <p class="hint">Выберите роль, чтобы открыть нужные разделы помощника.</p>
+      <div class="role-actions">
+        <button type="button" class="accent" id="pick-employee">Сотрудник</button>
+        <button type="button" id="pick-manager">Руководитель</button>
+      </div>
+    </section>
+    <section id="manager-code" class="hidden">
+      <button type="button" class="linkish" id="back-to-roles">Назад</button>
+      <h1>Код руководителя</h1>
+      <p class="hint">Введите секретный код, чтобы открыть все разделы.</p>
+      <label><div class="caption">Код</div><input id="manager-secret" type="password" autocomplete="one-time-code"></label>
+      <div class="actions">
+        <button type="button" class="accent" id="confirm-manager">Продолжить</button>
+      </div>
+    </section>
+    <section id="home" class="hidden">
+      <div class="home-hero">
+        <img src="/wolly.png" alt="">
+        <div class="bubble">Привет! Я твой помощник Wolly и вот что я умею!</div>
+      </div>
+      <div class="home-services">
+        <!-- data-role: позже скрываем панели по роли после авторизации -->
+        <section class="home-panel" data-role="employee" id="panel-employees" aria-labelledby="panel-employees-title">
+          <h2 class="home-panel-title" id="panel-employees-title">Сотрудникам</h2>
+          <div class="home-panel-links">
+            <button type="button" class="linkish service" id="open-composer">Отправить отложенное сообщение в канал</button>
+            <a class="linkish service hidden" id="open-usedesk-reclamations" href="#" target="_blank" rel="noopener">Отчет по рекламациям Юздеск</a>
+          </div>
+        </section>
+        <section class="home-panel" data-role="manager" id="panel-managers" aria-labelledby="panel-managers-title">
+          <h2 class="home-panel-title" id="panel-managers-title">Руководителям</h2>
+          <div class="home-panel-links">
+            <a class="linkish service hidden" id="open-sales-plan" href="#" target="_blank" rel="noopener">Заполнить план продаж</a>
+            <a class="linkish service hidden" id="open-defect-dashboard" href="#" target="_blank" rel="noopener">Дашборд брака</a>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="composer" class="hidden">
+      <button type="button" class="linkish" id="back">На главную</button>
+      <h1>Помощник Wolly</h1>
+      <p class="hint">Вебхук (это ключ, с помощью которого я смогу отправить сообщение от твоего имени)<a class="link hidden" id="webhook-help" href="#" target="_blank" rel="noopener"> инструкция</a></p>
+      <div class="row">
+        <input id="webhook" type="text" autocomplete="off">
+        <button type="button" id="check-webhook" style="flex:0">Проверить</button>
+      </div>
+      <p id="who" class="caption"></p>
+      <label><div class="caption">Канал</div>
+        <div class="row">
+          <select id="channel"></select>
+          <button type="button" id="reload-channels" style="flex:0">Обновить</button>
+        </div>
+      </label>
+      <label><div class="caption">Текст</div><textarea id="text"></textarea></label>
+      <div class="actions">
+        <button type="button" id="pick-image">Прикрепить картинку</button>
+        <input id="images" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" multiple hidden>
+      </div>
+      <div id="image-list" class="images"></div>
+      <label><div class="caption">Когда отправить</div>
+        <div class="row">
+          <input id="date" class="narrow" type="date">
+          <input id="time" class="narrow" type="time">
+        </div>
+      </label>
+      <div class="actions">
+        <button type="button" class="accent" id="enqueue">Добавить в очередь</button>
+        <button type="button" id="send-now">Отправить сейчас</button>
+      </div>
+      <p class="caption" style="margin-top:22px">Очередь</p>
+      <table>
+        <thead><tr><th>Когда</th><th>Канал</th><th>ID</th><th>Текст</th><th>Статус</th></tr></thead>
+        <tbody id="queue"></tbody>
+      </table>
+    </section>
+  </main>
+  <dialog id="notice"><p id="notice-text"></p><form method="dialog"><button class="accent">ОК</button></form></dialog>
+  <script>
+    /*
+    const loginInput = document.querySelector("#login");
+    const passwordInput = document.querySelector("#password");
+    */
+    const webhookInput = document.querySelector("#webhook");
+    const channelSelect = document.querySelector("#channel");
+    const managerSecretInput = document.querySelector("#manager-secret");
+    const files = [];
+
+    function showNotice(text) {
+      document.querySelector("#notice-text").textContent = text;
+      document.querySelector("#notice").showModal();
+    }
+
+    function session() { return localStorage.getItem("wolly_session") || ""; }
+    function currentRole() { return localStorage.getItem("wolly_role") || ""; }
+
+    async function api(path, options = {}) {
+      const headers = { "Accept": "application/json", ...(options.headers || {}) };
+      if (session()) headers.Authorization = "Bearer " + session();
+      if (options.body) headers["Content-Type"] = "application/json";
+      const response = await fetch(path, { ...options, headers });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        localStorage.removeItem("wolly_session");
+        localStorage.removeItem("wolly_role");
+      }
+      if (!response.ok) throw new Error(data.error || "Сервер не ответил");
+      return data;
+    }
+
+    function show(name) {
+      for (const id of ["role-pick", "manager-code", "home", "composer"]) {
+        document.querySelector("#" + id).classList.toggle("hidden", id !== name);
+      }
+    }
+
+    function clearSession() {
+      localStorage.removeItem("wolly_session");
+      localStorage.removeItem("wolly_role");
+    }
+
+    async function refreshStatus() {
+      const box = document.querySelector("#status");
+      if (!session()) {
+        box.innerHTML = '<span class="bad">✕</span> Выберите роль';
+        show("role-pick");
+        return false;
+      }
+      try {
+        await fetch("/v1/health");
+        const me = await api("/v1/me");
+        localStorage.setItem("wolly_role", me.role || currentRole());
+        await api("/v1/tasks?owner_id=0");
+        box.innerHTML = '<span class="ok">✓</span> Подключение к серверу установлено'
+          + ' · <button type="button" class="linkish" id="change-role">сменить роль</button>';
+        document.querySelector("#change-role").onclick = () => {
+          clearSession();
+          show("role-pick");
+          box.innerHTML = '<span class="bad">✕</span> Выберите роль';
+        };
+        return true;
+      } catch (error) {
+        box.innerHTML = '<span class="bad">✕</span> ' + error.message
+          + ' <button type="button" class="linkish" id="redo">выбрать роль</button>';
+        document.querySelector("#redo").onclick = () => {
+          clearSession();
+          show("role-pick");
+        };
+        if (!session()) show("role-pick");
+        return false;
+      }
+    }
+
+    function pad(value) { return String(value).padStart(2, "0"); }
+
+    function fillNow() {
+      const now = new Date();
+      document.querySelector("#date").value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+      document.querySelector("#time").value = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    }
+
+    function renderImages() {
+      const box = document.querySelector("#image-list");
+      box.replaceChildren();
+      files.forEach((file, index) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = file.name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.onclick = () => { files.splice(index, 1); renderImages(); };
+        chip.append(remove);
+        box.append(chip);
+      });
+    }
+
+    async function loadQueue() {
+      const body = document.querySelector("#queue");
+      body.replaceChildren();
+      const webhook = webhookInput.value.trim();
+      if (!webhook) return;
+      const profile = await api("/v1/profile", { method: "POST", body: JSON.stringify({ webhook_url: webhook }) });
+      const data = await api("/v1/tasks?owner_id=" + encodeURIComponent(profile.id));
+      for (const item of data.tasks || []) {
+        const row = document.createElement("tr");
+        const when = String(item.send_at || "").replace("T", " ").slice(0, 16);
+        const text = String(item.text || "").replaceAll("\n", " ").slice(0, 80);
+        for (const value of [when, item.channel_name || "", item.channel_id || "", text, item.status || ""]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        body.append(row);
+      }
+    }
+
+    async function loadChannels() {
+      const webhook = webhookInput.value.trim();
+      localStorage.setItem("wolly_webhook", webhook);
+      const data = await api("/v1/channels", { method: "POST", body: JSON.stringify({ webhook_url: webhook }) });
+      const previous = channelSelect.value;
+      channelSelect.replaceChildren();
+      for (const channel of data.channels || []) {
+        const option = document.createElement("option");
+        option.value = channel.id;
+        option.textContent = channel.title;
+        channelSelect.append(option);
+      }
+      if (previous) channelSelect.value = previous;
+      if (!data.channels || !data.channels.length) showNotice("Каналы не найдены. Сотрудник вебхука должен быть в канале.");
+    }
+
+    async function submit(sendAt) {
+      const webhook = webhookInput.value.trim();
+      const text = document.querySelector("#text").value.trim();
+      if (!text && !files.length) throw new Error("Введите текст или прикрепите картинку.");
+      if (!channelSelect.value) throw new Error("Выберите канал. Сначала нажмите «Обновить».");
+      const images = [];
+      for (const file of files) {
+        if (file.size > 20 * 1024 * 1024) throw new Error(file.name + " больше 20 МБ.");
+        const content = await file.arrayBuffer();
+        const bytes = new Uint8Array(content);
+        let binary = "";
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        images.push({ name: file.name, content_base64: btoa(binary) });
+      }
+      const option = channelSelect.selectedOptions[0];
+      await api("/v1/tasks", {
+        method: "POST",
+        body: JSON.stringify({
+          webhook_url: webhook,
+          channel_id: channelSelect.value,
+          channel_name: option ? option.textContent : "",
+          send_at: sendAt,
+          text,
+          images
+        })
+      });
+      document.querySelector("#text").value = "";
+      files.splice(0, files.length);
+      renderImages();
+      await loadQueue();
+    }
+
+    /*
+    document.querySelector("#sign-in").onclick = async () => {
+      const login = loginInput.value.trim();
+      const password = passwordInput.value;
+      try {
+        const response = await fetch("/v1/login", {
+          method: "POST",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ login, password })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Неверный логин или пароль.");
+        localStorage.setItem("wolly_session", data.session || "");
+        localStorage.setItem("wolly_login", login);
+        localStorage.removeItem("wolly_token");
+        passwordInput.value = "";
+        if (await refreshStatus()) show("home");
+      } catch (error) {
+        showNotice(error.message);
+        show("setup");
+      }
+    };
+    */
+
+    function applyHomePanels(roles) {
+      const allow = Array.isArray(roles) ? new Set(roles) : null;
+      for (const panel of document.querySelectorAll(".home-panel[data-role]")) {
+        const role = panel.getAttribute("data-role");
+        const visible = !allow || allow.has(role);
+        panel.classList.toggle("hidden", !visible);
+      }
+    }
+
+    function panelsForRole(role) {
+      if (role === "manager") return ["employee", "manager"];
+      return ["employee"];
+    }
+
+    function bindExternalLink(el, url) {
+      const href = String(url || "").trim();
+      if (href) {
+        el.href = href;
+        el.classList.remove("hidden");
+        return true;
+      }
+      el.classList.add("hidden");
+      el.removeAttribute("href");
+      return false;
+    }
+
+    async function loadUiSettings() {
+      const planLink = document.querySelector("#open-sales-plan");
+      const defectLink = document.querySelector("#open-defect-dashboard");
+      const usedeskLink = document.querySelector("#open-usedesk-reclamations");
+      try {
+        const data = await fetch("/v1/ui-settings").then((r) => r.json());
+        const hasPlan = bindExternalLink(planLink, data && data.sales_plan_url);
+        const hasDefect = bindExternalLink(defectLink, data && data.defect_dashboard_url);
+        bindExternalLink(usedeskLink, data && data.usedesk_reclamations_url);
+        bindExternalLink(document.querySelector("#webhook-help"), data && data.webhook_help_url);
+        applyHomePanels(panelsForRole(currentRole()));
+        // нет ни одной ссылки — блок руководителей скрываем
+        if (!hasPlan && !hasDefect) document.querySelector("#panel-managers").classList.add("hidden");
+      } catch (_error) {
+        planLink.classList.add("hidden");
+        defectLink.classList.add("hidden");
+        document.querySelector("#panel-managers").classList.add("hidden");
+      }
+    }
+
+    async function enterAs(role, code) {
+      const payload = { role };
+      if (code !== undefined) payload.code = code;
+      const response = await fetch("/v1/enter", {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Не удалось войти.");
+      localStorage.setItem("wolly_session", data.session || "");
+      localStorage.setItem("wolly_role", data.role || role);
+      localStorage.removeItem("wolly_token");
+      await loadUiSettings();
+      if (await refreshStatus()) show("home");
+    }
+
+    document.querySelector("#pick-employee").onclick = async () => {
+      try {
+        await enterAs("employee");
+      } catch (error) {
+        showNotice(error.message);
+        show("role-pick");
+      }
+    };
+    document.querySelector("#pick-manager").onclick = () => {
+      managerSecretInput.value = "";
+      show("manager-code");
+      managerSecretInput.focus();
+    };
+    document.querySelector("#back-to-roles").onclick = () => show("role-pick");
+    document.querySelector("#confirm-manager").onclick = async () => {
+      try {
+        await enterAs("manager", managerSecretInput.value);
+        managerSecretInput.value = "";
+      } catch (error) {
+        showNotice(error.message);
+        show("manager-code");
+      }
+    };
+    managerSecretInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") document.querySelector("#confirm-manager").click();
+    });
+
+    document.querySelector("#open-composer").onclick = async () => {
+      webhookInput.value = localStorage.getItem("wolly_webhook") || "";
+      fillNow();
+      show("composer");
+      try { if (webhookInput.value) await loadQueue(); } catch (error) { showNotice(error.message); }
+    };
+    document.querySelector("#back").onclick = () => show("home");
+    document.querySelector("#check-webhook").onclick = async () => {
+      try {
+        localStorage.setItem("wolly_webhook", webhookInput.value.trim());
+        const profile = await api("/v1/profile", { method: "POST", body: JSON.stringify({ webhook_url: webhookInput.value.trim() }) });
+        document.querySelector("#who").textContent = "Приятно познакомиться, " + profile.name + "! Твой id в битриксе: " + profile.id;
+      } catch (error) { showNotice(error.message); }
+    };
+    document.querySelector("#reload-channels").onclick = async () => {
+      try { await loadChannels(); await loadQueue(); } catch (error) { showNotice(error.message); }
+    };
+    document.querySelector("#pick-image").onclick = () => document.querySelector("#images").click();
+    document.querySelector("#images").onchange = () => {
+      for (const file of document.querySelector("#images").files) files.push(file);
+      document.querySelector("#images").value = "";
+      renderImages();
+    };
+    document.querySelector("#enqueue").onclick = async () => {
+      try {
+        const when = document.querySelector("#date").value + "T" + document.querySelector("#time").value + ":00";
+        await submit(when);
+        showNotice("Сообщение уйдёт само в указанное время.");
+      } catch (error) { showNotice(error.message); }
+    };
+    document.querySelector("#send-now").onclick = async () => {
+      try {
+        const now = new Date();
+        const when = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":00";
+        await submit(when);
+        showNotice("Сообщение поставлено в очередь и уйдёт в ближайшую минуту.");
+      } catch (error) { showNotice(error.message); }
+    };
+
+    localStorage.removeItem("wolly_token");
+    // loginInput.value = localStorage.getItem("wolly_login") || "";
+    loadUiSettings().then(() => refreshStatus().then((ok) => {
+      if (ok) show("home");
+      else show("role-pick");
+    }));
+  </script>
+</body>
+</html>
